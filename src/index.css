@@ -1,0 +1,141 @@
+/* --- AGGRESSIVE CSS RESET --- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background-color: #0000AA; /* Blue Screen Blue */
+    color: #FFFF00; /* Painful Yellow */
+    font-family: "Courier New", Courier, monospace;
+    overflow-x: hidden;
+    border: 20px solid #FFFF00;
+    min-height: 100vh;
+    padding-bottom: 60px; /* Space for ticker */
+}
+
+/* TYPOGRAPHY */
+h1, h2, h3 { text-transform: uppercase; font-weight: 900; line-height: 0.9; }
+
+.container { max-width: 800px; margin: 0 auto; padding: 20px; text-align: center; }
+
+/* MARQUEE */
+.marquee-container {
+    background: #FF0000; color: #FFFFFF; font-size: 1.5rem;
+    white-space: nowrap; overflow: hidden; border-bottom: 5px solid black;
+    font-weight: bold; padding: 5px 0;
+}
+.marquee-content { display: inline-block; padding-left: 100%; animation: marquee 12s linear infinite; }
+@keyframes marquee { 0% { transform: translate(0, 0); } 100% { transform: translate(-100%, 0); } }
+
+/* BRUTALIST CARDS */
+.card {
+    background: #FFFFFF; color: #000000;
+    border: 8px solid #000000; box-shadow: 15px 15px 0px #FF0000;
+    margin: 40px 0; padding: 20px; position: relative;
+    transition: transform 0.1s;
+}
+.card:hover { transform: translate(-2px, -2px); }
+
+/* SPECIFIC CARD STYLES */
+.card.blue-shadow { box-shadow: 15px 15px 0px #0000AA; border-color: #0000AA; }
+.card.red-shadow { box-shadow: 15px 15px 0px red; border-color: red; }
+
+/* BADGES */
+.badge {
+    background: #FF0000; color: white; padding: 5px 10px;
+    font-size: 1.2rem; position: absolute; top: -20px; left: 50%;
+    transform: translateX(-50%) rotate(-2deg);
+    border: 3px solid black; font-weight: bold; z-index: 2;
+}
+
+/* ASCII ART */
+.ascii-art {
+    font-size: 10px; white-space: pre; line-height: 8px;
+    overflow-x: hidden; font-family: monospace; margin: 20px 0;
+    color: #000000; font-weight: bold;
+}
+
+/* CHAT BOT STYLES */
+.chat-window {
+    background-color: black;
+    color: #00FF00;
+    border: 4px solid #00FF00;
+    height: 300px;
+    overflow-y: auto;
+    text-align: left;
+    padding: 10px;
+    font-family: 'Consolas', monospace;
+    margin-bottom: 10px;
+    box-shadow: inset 0 0 10px #00FF00;
+}
+.chat-message { margin-bottom: 10px; border-bottom: 1px dashed #004400; padding-bottom: 5px; }
+.user-msg { color: #FFFF00; }
+.bot-msg { color: #00FF00; font-weight: bold; }
+.chat-input-area { display: flex; gap: 5px; }
+.chat-input {
+    flex-grow: 1; background: black; color: white; border: 2px solid #00FF00;
+    padding: 10px; font-family: inherit; outline: none;
+}
+.chat-btn {
+    background: #00FF00; color: black; border: 2px solid #00FF00;
+    font-weight: bold; cursor: pointer; padding: 0 15px;
+}
+
+/* FORMS & BUTTONS */
+input[type="number"] {
+    border: 4px solid black; padding: 10px; font-family: inherit;
+    font-size: 1.2rem; width: 100px; text-align: center; margin: 5px;
+}
+
+button {
+    font-family: "Courier New", monospace; font-size: 1.2rem;
+    font-weight: bold; padding: 10px 20px; cursor: pointer;
+    border: 4px solid black; text-transform: uppercase;
+    transition: all 0.1s; margin-top: 10px;
+    box-shadow: 5px 5px 0 black;
+}
+button:active { transform: translate(4px, 4px); box-shadow: none !important; }
+
+.btn-direita { background-color: #FFFF00; color: black; }
+.btn-esquerda { background-color: #FF0000; color: white; position: relative; }
+.btn-calc { background-color: #0000AA; color: #FFFF00; }
+
+/* RESULTS & POPUPS */
+.result-box {
+    background: black; color: #00FF00; padding: 10px; margin-top: 10px;
+    font-family: monospace; display: block; border: 2px solid #00FF00;
+}
+
+.popup {
+    position: fixed; top: 50%; left: 50%;
+    transform: translate(-50%, -50%); background: white; color: red;
+    border: 10px solid red; padding: 40px; z-index: 100;
+    font-size: 2rem; text-align: center;
+    box-shadow: 0 0 0 100vh rgba(0,0,0,0.8); width: 90%; max-width: 500px;
+}
+
+/* TICKER */
+.ticker-wrap {
+    position: fixed; bottom: 0; left: 0; width: 100%; overflow: hidden;
+    background-color: #000; border-top: 4px solid #FFFF00; z-index: 99;
+}
+.ticker {
+    display: inline-block; height: 40px; line-height: 40px; white-space: nowrap;
+    padding-left: 100%; animation: ticker 20s linear infinite;
+    color: #00FF00; font-weight: bold; font-size: 1.2rem;
+}
+@keyframes ticker { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
+
+/* SHAKE ANIMATION CLASS */
+.shake-screen { animation: shake 0.5s infinite; }
+@keyframes shake {
+    0% { transform: translate(1px, 1px) rotate(0deg); }
+    10% { transform: translate(-1px, -2px) rotate(-1deg); }
+    20% { transform: translate(-3px, 0px) rotate(1deg); }
+    30% { transform: translate(3px, 2px) rotate(0deg); }
+    40% { transform: translate(1px, -1px) rotate(1deg); }
+    50% { transform: translate(-1px, 2px) rotate(-1deg); }
+    60% { transform: translate(-3px, 1px) rotate(0deg); }
+    70% { transform: translate(3px, 1px) rotate(-1deg); }
+    80% { transform: translate(-1px, -1px) rotate(1deg); }
+    90% { transform: translate(1px, 2px) rotate(0deg); }
+    100% { transform: translate(1px, -2px) rotate(-1deg); }
+}
