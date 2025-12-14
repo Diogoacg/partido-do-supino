@@ -82,9 +82,9 @@ function App() {
       
       // LISTA DE MODELOS (Atualizada com a tua lista real)
       const modelsToTry = [
-        "gemini-2.5-flash-lite", // 10 RPM (Melhor opção)
-        "gemini-2.5-flash",      // 5 RPM (Quota apertada mas disponível)
-        "gemini-1.5-flash"       // Fallback
+        "gemini-2.5-flash-lite",                // 10 RPM (Melhor opção)
+        "gemini-2.5-flash",                     // 5 RPM (Quota apertada mas disponível)
+        "gemini-1.5-flash"                      // Fallback
       ];
 
       let success = false;
@@ -189,27 +189,142 @@ function App() {
 
   // --- EFEITOS VISUAIS ---
   const preach = () => {
+    console.log("🔊 PREACH button clicked!");
+    
+    const txt = [
+      "Repent! Gains are coming!", 
+      "Thou shall not curl in the squat rack.", 
+      "The invisible hand spots you.",
+      "No pain, no gain, no taxes."
+    ];
+    
+    const message = txt[Math.floor(Math.random() * txt.length)];
+    
+    // MOSTRA OVERLAY VISUAL
+    const preachOverlay = document.createElement('div');
+    preachOverlay.style.cssText = `
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.95);
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.3s;
+      cursor: pointer;
+    `;
+    
+    preachOverlay.innerHTML = `
+      <div style="
+        text-align: center;
+        color: #FFD700;
+        font-family: 'Courier New', monospace;
+        font-size: 3rem;
+        font-weight: bold;
+        text-shadow: 0 0 20px #FFD700, 0 0 40px #FF0000;
+        animation: pulse 1s infinite;
+        padding: 40px;
+        border: 5px solid #FFD700;
+        background: rgba(0, 0, 0, 0.8);
+      ">
+        ✝️<br/>
+        ${message.toUpperCase().replace(/\n/g, '<br/>')}<br/>
+        <br/>
+        <span style="font-size: 1.5rem;">🙏 🏋️‍♂️ ⚖️</span>
+        <br/><br/>
+        <span id="loading-status" style="font-size: 0.8rem; color: #888;">🔊 Speaking...</span>
+      </div>
+    `;
+    
+    // Adiciona animações CSS
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+      }
+    `;
+    document.head.appendChild(style);
+    
+    document.body.appendChild(preachOverlay);
+    
+    let audioPlayed = false;
+    
+    // Função para fechar overlay
+    const closeOverlay = () => {
+      preachOverlay.style.animation = 'fadeIn 0.3s reverse';
+      setTimeout(() => preachOverlay.remove(), 300);
+    };
+    
+    preachOverlay.onclick = closeOverlay;
+    
+    // USA WEB SPEECH API (TTS do Browser)
     if ('speechSynthesis' in window) {
-      // CORREÇÃO: Cancela falas anteriores para evitar filas encravadas
-      window.speechSynthesis.cancel();
-
-      const txt = [
-        "Repent! Gains are coming!", 
-        "Thou shall not curl in the squat rack.", 
-        "The invisible hand spots you.",
-        "No pain, no gain, no taxes."
-      ];
-      const utt = new SpeechSynthesisUtterance(txt[Math.floor(Math.random() * txt.length)]);
+      // Espera vozes carregarem
+      const speakNow = () => {
+        window.speechSynthesis.cancel(); // Limpa fila
+        
+        const utterance = new SpeechSynthesisUtterance(message);
+        const voices = window.speechSynthesis.getVoices();
+        
+        // Tenta encontrar uma voz masculina inglesa
+        const maleEnVoice = voices.find(v => 
+          v.lang.startsWith('en') && (v.name.includes('Male') || v.name.includes('David') || v.name.includes('James'))
+        );
+        const anyEnVoice = voices.find(v => v.lang.startsWith('en'));
+        
+        utterance.voice = maleEnVoice || anyEnVoice || voices[0];
+        utterance.lang = 'en-US';
+        utterance.pitch = 0.8;  // Mais grave
+        utterance.rate = 0.85;   // Mais lento e dramático
+        utterance.volume = 1.0;
+        
+        utterance.onstart = () => {
+          console.log("✅ TTS Started");
+          document.getElementById('loading-status').textContent = '🔊 (speaking...)';
+        };
+        
+        utterance.onend = () => {
+          console.log("✅ TTS Ended");
+          document.getElementById('loading-status').textContent = '(click to close)';
+          setTimeout(closeOverlay, 1500);
+        };
+        
+        utterance.onerror = (e) => {
+          console.warn("⚠️ TTS Error:", e.error);
+          document.getElementById('loading-status').textContent = '(no audio - click to close)';
+          setTimeout(closeOverlay, 2000);
+        };
+        
+        window.speechSynthesis.speak(utterance);
+        console.log(`🎤 Speaking with voice: ${utterance.voice?.name || 'default'}`);
+      };
       
-      // Ajustes para garantir que soa bem
-      utt.pitch = 0.5; 
-      utt.rate = 0.8;
-      utt.volume = 1;
-      
-      window.speechSynthesis.speak(utt);
-    } else { 
-      alert("BROWSER IS ATHEIST (No Audio Support)"); 
+      // Se vozes já carregadas, fala imediatamente
+      const voices = window.speechSynthesis.getVoices();
+      if (voices.length > 0) {
+        speakNow();
+      } else {
+        // Senão espera evento
+        window.speechSynthesis.onvoiceschanged = speakNow;
+      }
+    } else {
+      // Browser não suporta TTS
+      document.getElementById('loading-status').textContent = '(no audio support - click to close)';
+      setTimeout(closeOverlay, 3000);
     }
+    
+    // Fallback: fecha após 10s se ainda estiver aberto
+    setTimeout(() => {
+      if (preachOverlay.parentNode) closeOverlay();
+    }, 10000);
   };
 
   const runAway = (e) => {
@@ -252,18 +367,53 @@ function App() {
           <div className="badge">SUPREME LEADER</div>
           <h2>OUR PROPHET</h2>
           <p style={{ marginTop: "10px", fontStyle: "italic" }}>"Render unto Caesar what is Caesar's, and unto the Bench Press 4 sets of 12."</p>
-          <div className="ascii-art">
-{`        ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄
-       ████████ ████████
-      ██████████████████
-       ██            ██
-       ██    ✝️      ██
-       ██            ██
-       ████████████████
-        ██████████████
-           ████████
-             ████
-              ██`}
+          <div style={{ margin: "20px 0" }}>
+            <svg width="250" height="250" viewBox="0 0 250 250" style={{ border: "5px solid #FFD700", borderRadius: "10px", background: "linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%)", boxShadow: "0 0 30px rgba(255, 215, 0, 0.6)" }}>
+              {/* Halo Dourado */}
+              <circle cx="125" cy="80" r="60" fill="none" stroke="#FFD700" strokeWidth="4" opacity="0.3"/>
+              <circle cx="125" cy="80" r="55" fill="none" stroke="#FFD700" strokeWidth="2" opacity="0.5"/>
+              
+              {/* Cabeça */}
+              <circle cx="125" cy="80" r="35" fill="#F5CBA7" stroke="#8B4513" strokeWidth="3"/>
+              
+              {/* Barba Épica */}
+              <path d="M 95 90 Q 90 110 95 120 L 155 120 Q 160 110 155 90" fill="#654321" stroke="#3E2723" strokeWidth="2"/>
+              <path d="M 100 95 Q 95 105 98 115 L 152 115 Q 155 105 150 95" fill="#8B4513"/>
+              
+              {/* Olhos Laser */}
+              <circle cx="110" cy="75" r="5" fill="#FF0000"/>
+              <circle cx="140" cy="75" r="5" fill="#FF0000"/>
+              <line x1="110" y1="75" x2="90" y2="75" stroke="#FF0000" strokeWidth="2" opacity="0.7"/>
+              <line x1="140" y1="75" x2="160" y2="75" stroke="#FF0000" strokeWidth="2" opacity="0.7"/>
+              
+              {/* Cruz no topo */}
+              <line x1="125" y1="15" x2="125" y2="35" stroke="#FFD700" strokeWidth="5"/>
+              <line x1="115" y1="23" x2="135" y2="23" stroke="#FFD700" strokeWidth="5"/>
+              
+              {/* Corpo Musculado */}
+              <rect x="95" y="115" width="60" height="80" fill="#000" stroke="#FFD700" strokeWidth="2"/>
+              
+              {/* Bíceps Gigantes */}
+              <ellipse cx="75" cy="140" rx="20" ry="30" fill="#F5CBA7" stroke="#8B4513" strokeWidth="2"/>
+              <ellipse cx="175" cy="140" rx="20" ry="30" fill="#F5CBA7" stroke="#8B4513" strokeWidth="2"/>
+              
+              {/* Símbolo $ no peito */}
+              <text x="115" y="160" fontFamily="Arial" fontSize="30" fontWeight="bold" fill="#00FF00" stroke="#000" strokeWidth="1">$</text>
+              
+              {/* Halter na mão */}
+              <rect x="25" y="155" width="40" height="8" fill="#444" stroke="#000" strokeWidth="2"/>
+              <circle cx="25" cy="159" r="10" fill="#666"/>
+              <circle cx="65" cy="159" r="10" fill="#666"/>
+              
+              {/* Bíblia na outra mão */}
+              <rect x="185" y="145" width="30" height="40" fill="#8B0000" stroke="#000" strokeWidth="2"/>
+              <line x1="200" y1="145" x2="200" y2="185" stroke="#FFD700" strokeWidth="2"/>
+              <text x="193" y="170" fontFamily="serif" fontSize="12" fill="#FFD700">✝</text>
+              
+              {/* Texto embaixo */}
+              <text x="125" y="220" fontFamily="Arial" fontSize="16" fontWeight="bold" fill="#FFD700" textAnchor="middle">NO PAIN</text>
+              <text x="125" y="240" fontFamily="Arial" fontSize="16" fontWeight="bold" fill="#00FF00" textAnchor="middle">NO TAX</text>
+            </svg>
           </div>
           <p><strong>Code Name:</strong> The Anabolic Crusader</p>
           <p><strong>Philosophy:</strong> Invisible hand of the market, full grip on the bar.</p>
